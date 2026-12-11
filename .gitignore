@@ -1,18 +1,17 @@
-frontend/node_modules/
-frontend/dist/
-frontend/build/
+front-end/node_modules/
+front-end/dist/
+front-end/build/
 
-frontend/.env
-frontend/.env.*
-!frontend/.env.example
+front-end/.env
+front-end/.env.*
+!front-end/.env.example
 
+front-end/npm-debug.log*
+front-end/yarn-debug.log*
+front-end/pnpm-debug.log*
 
-frontend/npm-debug.log*
-frontend/yarn-debug.log*
-frontend/pnpm-debug.log*
-
-frontend/.eslintcache
-frontend/.vite/
+front-end/.eslintcache
+front-end/.vite/
 
 
 
