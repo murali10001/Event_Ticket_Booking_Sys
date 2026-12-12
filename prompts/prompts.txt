@@ -1,0 +1,77 @@
+I've designed the architecture for the Admin Event Management module in the Event Ticket Booking System backend. Follow strict TDD (Red -> Green -> Refactor) to build it:
+
+1. Admin Endpoints (JWT + Admin Role Protected):
+- POST /api/events: Create an event (eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable).
+- PUT /api/events/:id: Update event details.
+- DELETE /api/events/:id: Delete an event.
+- POST /api/events/:id/add-seats: Increase available seats (e.g., { "seats": 50 }).
+
+2. Architecture & Error Handling:
+- Use clean layered separation: Controllers, Services, Repositories, Request/Response DTOs, Mappers, and Admin role guards.
+- Implement centralized exception handling returning consistent JSON errors (status, error, message, timestamp, path) without stack traces: 400 (validation), 401 (unauthenticated), 403 (non-admin), 404 (not found), 409 (duplicate eventCode).
+- Enforce unique eventCode on create/update, validate all inputs, and never expose entities directly.
+
+Start by writing failing unit and integration tests for all endpoints and edge cases, then implement the production code, fix any edge cases you catch, and verify all tests pass.
+
+Without modifying the backend, build Part 1 of the React frontend with a clean, reusable architecture and an original UI:
+
+- User registration and login forms.
+- A dashboard/homepage displaying all upcoming events.
+
+Implement the components, routing, and API client cleanly, and ensure the UI structure is modular so we can build the remaining features on top of it.
+
+Add a dedicated frontend verification page for /api/auth/verify?token=... so that opening the verification link in the browser renders a clean UI ("Account successfully created/verified" or "Verification failed") instead of raw JSON.
+
+Implement the verification route and component, then send a test verification email to confirm the end-to-end verification flow works properly and handle any edge cases in the response handling.
+
+After reviewing the current flow, I want to update the API and registration requirements:
+1. Both customers and admins should be able to view the upcoming events dashboard publicly without authentication.
+2. During registration, users must enter personal details (such as name, age, etc.).
+
+Update the backend endpoints, security rules, and registration DTOs/validation to support public event browsing and user profile fields, and verify the updated API behavior with tests.
+
+
+Now build the core customer-facing frontend features on top of our existing React architecture:
+
+- Public upcoming events dashboard with search and filtering.
+- Ticket booking flow for logged-in customers.
+- A "My Bookings" view where users can inspect and cancel their bookings.
+
+Implement the UI components and API integrations, and handle any validation or state edge cases you encounter.
+
+I reviewed the frontend and noticed the Admin Event Management UI (for adding/editing events and seats) is missing, and it's unclear how an admin logs in and accesses the admin panel. Also, in the backend, "app.mail.from=${MAIL_FROM}" looks unused—remove it if it has no real purpose.
+
+Build the Admin Event Management UI, ensure role-based access/routing works properly for admin users, remove the unused mail property if unneeded, and verify the admin workflows.
+
+Complete and harden the backend authentication and security layer, strictly following AGENTS.md without adding extra features:
+
+- Implement email-verified user registration and block login until verified.
+- Implement JWT token generation/validation and role-based access control (RBAC) with 401/403 enforcement.
+- Load all mail and JWT secrets from environment variables.
+
+Write unit and integration tests for AuthService, JwtService, SmtpEmailService, and RBAC security, and resolve any edge cases you catch.
+
+
+I have configured the required secrets in my local environment variables and updated application.properties.
+
+Run the entire application and test the sign-up, email verification, and login flow end-to-end using a test email. Let me know once the verification email is sent so I can confirm the verification link/OTP, and report any missing properties or runtime issues so we can fix them.
+
+
+Build and verify the customer bookings backend module along with CORS support for the frontend:
+
+- Implement POST /api/events/{id}/book, GET /api/bookings/me, and POST /api/bookings/{id}/cancel with seat decrement, past-event/overbooking guards, and ownership/pre-start cancellation checks.
+- Configure CORS in the backend security layer so local and Vercel-hosted frontends can communicate cleanly with all endpoints.
+
+Write unit and integration tests for the booking controller, service, and CORS preflight requests, and confirm all tests pass.
+
+
+I noticed issues with the email verification and login session flow in the frontend—especially when opening the verification link and managing session state afterward.
+
+Audit and debug the verification and login flow end-to-end, fix the React StrictMode double-execution issue on /api/auth/verify?token=... and any session-handling bugs, and add tests to verify the fix.
+
+
+Prepare the project for deployment (backend on Render via Docker, frontend on Vercel) and run a final full-stack verification:
+
+- Create a production Dockerfile/Docker setup for the backend and configure all environment variable placeholders in application.properties.
+- Update README.md with setup and deployment instructions.
+- Run the complete backend test suite, frontend test suite, and frontend production build, fixing any remaining issues and reporting the final results.
