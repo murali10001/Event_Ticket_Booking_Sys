@@ -96,8 +96,11 @@ class UserEventBrowseControllerTest {
     }
 
     @Test
-    void getUpcomingEvents_withoutAuthentication_returns401() throws Exception {
+    void getUpcomingEvents_withoutAuthentication_returns200() throws Exception {
+        when(eventService.getUpcomingEvents()).thenReturn(List.of(sampleEvent()));
+
         mockMvc.perform(get("/api/events"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].eventCode").value("EVT-100"));
     }
 }

@@ -32,13 +32,11 @@ public class EventController {
     private final EventService eventService;
 
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<EventResponse>> getUpcomingEvents() {
         return ResponseEntity.ok(eventService.getUpcomingEvents());
     }
 
     @GetMapping("/search")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<EventResponse>> searchEvents(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String venue,
