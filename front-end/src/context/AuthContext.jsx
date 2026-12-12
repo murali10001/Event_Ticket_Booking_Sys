@@ -22,6 +22,7 @@ export function AuthProvider({ children }) {
       token: authResponse.token,
       tokenType: authResponse.tokenType || 'Bearer',
       email: authResponse.email,
+      fullName: authResponse.fullName || '',
       role: authResponse.role,
     };
     localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(session));
@@ -38,6 +39,7 @@ export function AuthProvider({ children }) {
       auth,
       token: auth?.token || null,
       email: auth?.email || null,
+      fullName: auth?.fullName || null,
       role: auth?.role || null,
       isAuthenticated: Boolean(auth?.token),
       isAdmin: auth?.role === 'ADMIN',

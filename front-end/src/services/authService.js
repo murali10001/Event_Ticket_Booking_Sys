@@ -1,9 +1,15 @@
 import { apiRequest } from './apiClient';
 
-export function registerUser({ email, password }) {
+export function registerUser({ email, password, fullName, age, phoneNumber }) {
   return apiRequest('/api/auth/register', {
     method: 'POST',
-    body: { email, password },
+    body: {
+      email,
+      password,
+      fullName,
+      age: Number(age),
+      phoneNumber,
+    },
   });
 }
 

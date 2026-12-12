@@ -5,6 +5,9 @@ import { Button } from '../ui/Button';
 import { InputField } from '../ui/InputField';
 
 export function RegisterForm({ onSwitchToLogin, onSwitchToVerify }) {
+  const [fullName, setFullName] = useState('');
+  const [age, setAge] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -18,10 +21,16 @@ export function RegisterForm({ onSwitchToLogin, onSwitchToVerify }) {
     setSubmitting(true);
 
     try {
-      const response = await registerUser({ email: email.trim(), password });
+      const response = await registerUser({
+        email: email.trim(),
+        password,
+        fullName: fullName.trim(),
+        age: Number(age),
+        phoneNumber: phoneNumber.trim(),
+      });
       setSuccessMessage(
         response?.message ||
-        'Registration successful. Please verify your email before logging in.'
+          'Registration successful. Please verify your email before logging in.'
       );
       setPassword('');
     } catch (err) {
@@ -36,13 +45,46 @@ export function RegisterForm({ onSwitchToLogin, onSwitchToVerify }) {
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-slate-900">Create Account</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Register with your email to receive a verification link.
+          Enter your details to register and receive a verification email.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Alert variant="error">{error}</Alert>
         <Alert variant="success">{successMessage}</Alert>
+
+        <InputField
+          id="register-full-name"
+          label="Full Name"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Jane Doe"
+          autoComplete="name"
+          required
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <InputField
+            id="register-age"
+            label="Age"
+            type="number"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+            placeholder="24"
+            required
+          />
+
+          <InputField
+            id="register-phone"
+            label="Phone Number"
+            type="tel"
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value)}
+            placeholder="+1 555 0199"
+            autoComplete="tel"
+            required
+          />
+        </div>
 
         <InputField
           id="register-email"
@@ -90,7 +132,7 @@ export function RegisterForm({ onSwitchToLogin, onSwitchToVerify }) {
             onClick={onSwitchToLogin}
             className="font-semibold text-indigo-600 hover:text-indigo-500"
           >
-            Log In
+            Sign in
           </button>
         </p>
       </div>
