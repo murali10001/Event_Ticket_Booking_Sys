@@ -34,7 +34,7 @@ describe('Event Ticket Booking Frontend', () => {
 
     expect(await screen.findByText('Summer Jazz Night')).toBeInTheDocument();
     expect(screen.getByText('EVT-101')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sign in to book/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Log In to book/i })).toBeInTheDocument();
   });
 
   test('registers user with personal details and shows verification prompt', async () => {
@@ -119,10 +119,14 @@ describe('Event Ticket Booking Frontend', () => {
     render(<App />);
     await screen.findByText('Summer Jazz Night');
 
-    userEvent.click(screen.getByRole('button', { name: /^sign in$/i }));
+    userEvent.click(screen.getByRole('button', { name: /^Log In$/i }));
     userEvent.type(screen.getByLabelText(/email address/i), 'alice@example.com');
     userEvent.type(screen.getByLabelText(/password/i), 'Secret123!');
-    userEvent.click(screen.getByRole('button', { name: /^log in$/i }));
+    userEvent.click(
+      screen
+        .getAllByRole('button', { name: /^log in$/i })
+        .find((b) => b.type === 'submit')
+    );
 
     expect(await screen.findByText('Alice Smith')).toBeInTheDocument();
 
@@ -168,10 +172,14 @@ describe('Event Ticket Booking Frontend', () => {
     render(<App />);
     await screen.findByText('Summer Jazz Night');
 
-    userEvent.click(screen.getByRole('button', { name: /^sign in$/i }));
+    userEvent.click(screen.getByRole('button', { name: /^Log In$/i }));
     userEvent.type(screen.getByLabelText(/email address/i), 'admin@example.com');
     userEvent.type(screen.getByLabelText(/password/i), 'AdminPass123!');
-    userEvent.click(screen.getByRole('button', { name: /^log in$/i }));
+    userEvent.click(
+      screen
+        .getAllByRole('button', { name: /^log in$/i })
+        .find((b) => b.type === 'submit')
+    );
 
     const adminNav = await screen.findByRole('button', { name: /^admin$/i });
     userEvent.click(adminNav);
@@ -187,15 +195,20 @@ describe('Event Ticket Booking Frontend', () => {
     expect(await screen.findByText(/created event evt-202/i)).toBeInTheDocument();
   });
 
-  test('verifies email automatically when /api/auth/verify?token=... is opened', async () => {
+  test('verifies email automatically when /api/auth/verify?token=... is opened (even in StrictMode)', async () => {
     window.history.pushState({}, '', '/api/auth/verify?token=verify-abc-123');
     authService.verifyEmail.mockResolvedValue({
       message: 'Email verified successfully. You can now log in.',
     });
 
-    render(<App />);
+    render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
 
     await waitFor(() => {
+      expect(authService.verifyEmail).toHaveBeenCalledTimes(1);
       expect(authService.verifyEmail).toHaveBeenCalledWith('verify-abc-123');
     });
 

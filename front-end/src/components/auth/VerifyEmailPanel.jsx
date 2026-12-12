@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { verifyEmail } from '../../services/authService';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
@@ -9,37 +9,29 @@ export function VerifyEmailPanel({ initialToken = '', onSwitchToLogin }) {
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [verifying, setVerifying] = useState(false);
+  const lastVerifiedTokenRef = useRef('');
 
   useEffect(() => {
-    if (!initialToken) return;
+    if (!initialToken || lastVerifiedTokenRef.current === initialToken) return;
+    lastVerifiedTokenRef.current = initialToken;
 
-    let active = true;
     async function runVerification() {
       setVerifying(true);
       setError('');
       setSuccessMessage('');
       try {
         const res = await verifyEmail(initialToken);
-        if (active) {
-          setSuccessMessage(
-            res?.message || 'Email verified successfully. You can now log in.'
-          );
-        }
+        setSuccessMessage(
+          res?.message || 'Email verified successfully. You can now log in.'
+        );
       } catch (err) {
-        if (active) {
-          setError(err.message || 'Verification failed.');
-        }
+        setError(err.message || 'Verification failed.');
       } finally {
-        if (active) {
-          setVerifying(false);
-        }
+        setVerifying(false);
       }
     }
 
     runVerification();
-    return () => {
-      active = false;
-    };
   }, [initialToken]);
 
   async function handleSubmit(event) {
@@ -103,7 +95,7 @@ export function VerifyEmailPanel({ initialToken = '', onSwitchToLogin }) {
       <div className="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-600">
         {successMessage ? (
           <Button type="button" onClick={onSwitchToLogin} className="w-full">
-            Go to Sign In
+            Go to Log In
           </Button>
         ) : (
           <button
@@ -111,7 +103,7 @@ export function VerifyEmailPanel({ initialToken = '', onSwitchToLogin }) {
             onClick={onSwitchToLogin}
             className="font-semibold text-indigo-600 hover:text-indigo-500"
           >
-            Back to Sign In
+            Back to Log In
           </button>
         )}
       </div>

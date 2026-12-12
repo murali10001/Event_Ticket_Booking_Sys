@@ -45,10 +45,13 @@ function AppShell() {
             onSwitchToVerify={() => setView('verify')}
           />
         )}
-        {view === 'verify' && !isAuthenticated && (
+        {view === 'verify' && (
           <VerifyEmailPanel
             initialToken={verificationToken}
-            onSwitchToLogin={() => setView('login')}
+            onSwitchToLogin={() => {
+              window.history.replaceState({}, '', '/');
+              setView('login');
+            }}
           />
         )}
         {view === 'login' && !isAuthenticated && (

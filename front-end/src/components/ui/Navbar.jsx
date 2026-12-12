@@ -64,7 +64,7 @@ export function Navbar({ activeView, onNavigate }) {
                 variant={activeView === 'login' ? 'primary' : 'ghost'}
                 onClick={() => onNavigate('login')}
               >
-                Sign In
+                Log In
               </Button>
               <Button
                 variant={activeView === 'register' ? 'primary' : 'ghost'}

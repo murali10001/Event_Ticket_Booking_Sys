@@ -23,7 +23,7 @@ function BookControl({ event, isAuthenticated, onRequireLogin, onBook }) {
         disabled={isSoldOut || isPast}
         onClick={onRequireLogin}
       >
-        {isSoldOut ? 'Sold Out' : isPast ? 'Event Started' : 'Sign in to Book'}
+        {isSoldOut ? 'Sold Out' : isPast ? 'Event Started' : 'Log In to Book'}
       </Button>
     );
   }

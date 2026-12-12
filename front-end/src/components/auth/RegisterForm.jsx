@@ -132,7 +132,7 @@ export function RegisterForm({ onSwitchToLogin, onSwitchToVerify }) {
             onClick={onSwitchToLogin}
             className="font-semibold text-indigo-600 hover:text-indigo-500"
           >
-            Sign in
+            Log In
           </button>
         </p>
       </div>
