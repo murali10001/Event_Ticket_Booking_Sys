@@ -1,25 +1,64 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useEffect, useState } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { Navbar } from './components/ui/Navbar';
+import { LoginForm } from './components/auth/LoginForm';
+import { RegisterForm } from './components/auth/RegisterForm';
+import { VerifyEmailPanel } from './components/auth/VerifyEmailPanel';
+import { UpcomingEventsDashboard } from './components/events/UpcomingEventsDashboard';
 
-function App() {
+function getInitialTokenFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('token') || '';
+}
+
+function AppShell() {
+  const { isAuthenticated } = useAuth();
+  const [verificationToken] = useState(() => getInitialTokenFromUrl());
+  const [view, setView] = useState(() => {
+    if (getInitialTokenFromUrl()) return 'verify';
+    return isAuthenticated ? 'events' : 'login';
+  });
+
+  useEffect(() => {
+    if (isAuthenticated && (view === 'login' || view === 'register')) {
+      setView('events');
+    } else if (!isAuthenticated && view === 'events') {
+      setView('login');
+    }
+  }, [isAuthenticated, view]);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Navbar activeView={view} onNavigate={setView} />
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        {isAuthenticated ? (
+          <UpcomingEventsDashboard />
+        ) : view === 'register' ? (
+          <RegisterForm
+            onSwitchToLogin={() => setView('login')}
+            onSwitchToVerify={() => setView('verify')}
+          />
+        ) : view === 'verify' ? (
+          <VerifyEmailPanel
+            initialToken={verificationToken}
+            onSwitchToLogin={() => setView('login')}
+          />
+        ) : (
+          <LoginForm
+            onSwitchToRegister={() => setView('register')}
+            onSwitchToVerify={() => setView('verify')}
+            onSuccess={() => setView('events')}
+          />
+        )}
+      </main>
     </div>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppShell />
+    </AuthProvider>
+  );
+}
